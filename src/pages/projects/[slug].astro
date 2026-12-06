@@ -24,10 +24,10 @@ const backHref = `${base}#${encodeURIComponent(id)}`;
 
 	<article class="report">
 		<header class="intro">
-			<h1>{title}</h1>
-			<p class="muted">{summary}</p>
+			<h1 data-boot>{title}</h1>
+			<p class="muted" data-boot>{summary}</p>
 		</header>
-		<div class="writeup">
+		<div class="writeup" data-boot>
 			<Content />
 		</div>
 	</article>

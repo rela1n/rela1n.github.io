@@ -99,7 +99,7 @@ main, footer {
 	font-size: .875rem;
 }
 
-.shell-prompt::after {
+.shell-prompt.has-caret::after {
 	display: inline-block;
 	width: .47em;
 	height: .95em;
@@ -224,11 +224,53 @@ footer {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.shell-prompt::after {
+	.shell-prompt.has-caret::after {
 		animation: blink 1.1s step-end infinite;
 	}
 }
 
 @keyframes blink {
 	50% { opacity: 0; }
+}
+
+/* --- Terminal animations (progressive enhancement) --------------------
+   All of this only applies while `.boot` is on <html>, which an inline
+   head script adds *only* when motion is allowed. With JS off or
+   prefers-reduced-motion, nothing is hidden and the page is fully static. */
+
+/* Boot cascade: content "prints" to stdout line by line. */
+.boot [data-boot] {
+	opacity: 0;
+	transform: translateY(4px);
+	transition: opacity .25s ease, transform .25s ease;
+}
+
+.boot [data-boot].in {
+	opacity: 1;
+	transform: none;
+}
+
+/* Nav styled like shell commands: `cd projects`, `cd writing`, … */
+.cmd-nav a {
+	text-transform: lowercase;
+}
+
+.cmd-nav a::before {
+	content: 'cd ';
+	color: var(--muted);
+}
+
+/* Expanding a project "runs" a command, then prints its output. */
+.cat-line {
+	margin-bottom: .4rem;
+	font-size: .875rem;
+}
+
+details.pv-armed .pv-out {
+	opacity: 0;
+}
+
+details.pv-armed .pv-out.in {
+	opacity: 1;
+	transition: opacity .22s ease;
 }

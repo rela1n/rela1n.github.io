@@ -11,5 +11,16 @@ export const portfolio = {
 	cv: '',
 };
 
-export const press: ReadingLink[] = [];
+export const press: ReadingLink[] = [
+	{
+		title: 'Engineering students built a working supercomputer in six weeks',
+		credit: 'Satakunnan Kansa',
+		href: 'https://www.satakunnankansa.fi/satakunta/art-2000012341284.html',
+	},
+	{
+		title: 'Student-built mini-satellite launched toward the skies in Pori',
+		credit: 'Satakunnan Kansa',
+		href: 'https://www.satakunnankansa.fi/satakunta/art-2000012096405.html',
+	},
+];
 export const publications: ReadingLink[] = [];

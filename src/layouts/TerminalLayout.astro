@@ -19,6 +19,17 @@ const favicon = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}portfolio-icon.
 		<meta name="description" content={description} />
 		<link rel="icon" type="image/png" href={favicon} />
 		<title>{title}</title>
+		<script is:inline>
+			// Arm the boot animation before first paint so revealed-on-boot
+			// content never flashes. Only when motion is welcome; a timeout
+			// un-hides everything if the main script never runs (JS error).
+			if (!window.matchMedia || !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				document.documentElement.classList.add('boot');
+				setTimeout(function () {
+					document.documentElement.classList.remove('boot');
+				}, 4000);
+			}
+		</script>
 	</head>
 	<body>
 		<a class="skip-link" href="#main">Skip to content</a>
@@ -30,5 +41,72 @@ const favicon = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}portfolio-icon.
 			<slot />
 		</main>
 		<slot name="footer" />
+		<script>
+			const root = document.documentElement;
+			const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+			// Type `text` into `cmdEl` one character at a time, showing a
+			// blinking caret on `caretHost` while it runs.
+			function type(cmdEl: Element, text: string, speed: number, caretHost?: Element | null) {
+				return new Promise<void>((resolve) => {
+					if (caretHost) caretHost.classList.add('has-caret');
+					let i = 0;
+					(function tick() {
+						cmdEl.textContent = text.slice(0, i);
+						if (i < text.length) {
+							i += 1;
+							setTimeout(tick, speed);
+						} else {
+							resolve();
+						}
+					})();
+				});
+			}
+
+			// Boot sequence: type the intro command, then "print" each
+			// data-boot block to the screen in document order.
+			async function boot() {
+				const intro = document.querySelector('.intro .shell-prompt .cmd');
+				if (intro && intro.textContent) {
+					const text = intro.textContent.trim();
+					await wait(280);
+					await type(intro, text, 60);
+				}
+				await wait(200);
+				for (const el of document.querySelectorAll('[data-boot]')) {
+					el.classList.add('in');
+					await wait(90);
+				}
+				root.classList.remove('boot');
+			}
+
+			// Opening a project types `cat <slug>.md`, then reveals the output.
+			function armProjects() {
+				for (const d of document.querySelectorAll<HTMLDetailsElement>('details[name="projects"]')) {
+					const cmdEl = d.querySelector('.cat-line .cmd');
+					const catLine = d.querySelector('.cat-line');
+					const out = d.querySelector('.pv-out');
+					if (!cmdEl || !cmdEl.textContent) continue;
+					const full = cmdEl.textContent.trim();
+					cmdEl.textContent = '';
+					d.classList.add('pv-armed');
+					let typed = false;
+					d.addEventListener('toggle', async () => {
+						if (!d.open || typed) return;
+						typed = true;
+						await type(cmdEl, full, 32, catLine);
+						if (catLine) catLine.classList.remove('has-caret');
+						await wait(140);
+						if (out) out.classList.add('in');
+					});
+				}
+			}
+
+			if (!reduce) {
+				armProjects();
+				boot();
+			}
+		</script>
 	</body>
 </html>

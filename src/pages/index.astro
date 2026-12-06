@@ -23,19 +23,19 @@ const writing = [
 	title={`${portfolio.name} / Engineering portfolio`}
 	description={`${portfolio.name}, ICT engineering student. Projects, reports, press, and scientific publications.`}
 >
-	<nav slot="nav" aria-label="On this page">
+	<nav slot="nav" class="cmd-nav" aria-label="On this page">
 		<a href="#projects">Projects</a>
 		<a href="#writing">Writing</a>
 		<a href="#contact">Links</a>
 	</nav>
 
 	<header class="intro">
-		<p class="shell-prompt" aria-hidden="true"><span class="terminal-mark">nuutti@portfolio:~$</span> whoami</p>
-		<h1>{portfolio.name}</h1>
-		<p class="muted">ICT engineering student interested in space projects and related engineering roles.</p>
+		<p class="shell-prompt has-caret" aria-hidden="true"><span class="terminal-mark">nuutti@portfolio:~$</span> <span class="cmd">whoami</span></p>
+		<h1 data-boot>{portfolio.name}</h1>
+		<p class="muted" data-boot>ICT engineering student interested in space projects and related engineering roles.</p>
 	</header>
 
-	<section id="projects" aria-labelledby="projects-heading">
+	<section id="projects" aria-labelledby="projects-heading" data-boot>
 		<div class="section-heading">
 			<h2 id="projects-heading">Projects</h2>
 			{showingSamples && <span class="muted">Sample entries</span>}
@@ -50,8 +50,11 @@ const writing = [
 								{featured && <span class="terminal-mark featured-mark" role="img" aria-label="Featured project" title="Featured project">*</span>}
 							</summary>
 							<div class="project-preview" id={id}>
-								<p class="muted">{summary}</p>
-								{hasReport && <a href={`${base}projects/${encodeURIComponent(slug)}/`}>Read report <span aria-hidden="true">→</span></a>}
+								<p class="shell-prompt cat-line" aria-hidden="true"><span class="terminal-mark">$</span> <span class="cmd">{`cat ${slug}.md`}</span></p>
+								<div class="pv-out">
+									<p class="muted">{summary}</p>
+									{hasReport && <a href={`${base}projects/${encodeURIComponent(slug)}/`}>Read report <span aria-hidden="true">→</span></a>}
+								</div>
 							</div>
 						</details>
 					</li>
@@ -61,24 +64,22 @@ const writing = [
 	</section>
 
 	<div id="writing">
-		{writing.map(({ id, title, links, placeholder }) => (
-			<section id={id} aria-labelledby={`${id}-heading`}>
+		{writing.filter(({ links }) => links.length > 0).map(({ id, title, links }) => (
+			<section id={id} aria-labelledby={`${id}-heading`} data-boot>
 				<h2 id={`${id}-heading`}>{title}</h2>
-				{links.length > 0 ? (
-					<ul>
-						{links.map(({ title, credit, href }) => (
-							<li>
-								<a href={href}>{title}</a>
-								<p class="muted">{credit}</p>
-							</li>
-						))}
-					</ul>
-				) : <p class="muted">{placeholder}</p>}
+				<ul>
+					{links.map(({ title, credit, href }) => (
+						<li>
+							<a href={href}>{title}</a>
+							<p class="muted">{credit}</p>
+						</li>
+					))}
+				</ul>
 			</section>
 		))}
 	</div>
 
-	<footer slot="footer" id="contact" aria-label="Links">
+	<footer slot="footer" id="contact" data-boot aria-label="Links">
 		<a href={portfolio.linkedIn}>LinkedIn <span aria-hidden="true">↗</span></a>
 		{portfolio.cv && <a href={`${base}${portfolio.cv}`} download>CV (PDF) <span aria-hidden="true">↓</span></a>}
 	</footer>
